@@ -1,0 +1,2419 @@
+{
+  "openapi" : "3.0.1",
+  "info" : {
+    "title" : "API Backend Clínica Veterinaria PetSalud",
+    "description" : "Documentación de los microservicios REST de la Clínica Veterinaria PetSalud: gestión de citas, mascotas, expedientes clínicos, usuarios, productos, ventas, notificaciones y recompensas. Todos los endpoints, salvo el registro de usuarios, requieren autenticación HTTP Basic con el email y la contraseña del usuario.",
+    "contact" : {
+      "name" : "Equipo Backend PetSalud",
+      "email" : "backend@petsalud.cl"
+    },
+    "license" : {
+      "name" : "Uso académico - Duoc UC"
+    },
+    "version" : "1.0.0"
+  },
+  "servers" : [ {
+    "url" : "http://localhost:8080",
+    "description" : "Servidor local de desarrollo"
+  } ],
+  "security" : [ {
+    "basicAuth" : [ ]
+  } ],
+  "tags" : [ {
+    "name" : "Citas",
+    "description" : "Agenda y seguimiento de citas veterinarias"
+  }, {
+    "name" : "Mascotas",
+    "description" : "Registro y mantención de las mascotas de cada propietario"
+  }, {
+    "name" : "Expedientes médicos",
+    "description" : "Historial clínico de las mascotas"
+  }, {
+    "name" : "Usuarios",
+    "description" : "Clientes, veterinarios y administradores"
+  }, {
+    "name" : "Productos",
+    "description" : "Catálogo e inventario de la tienda"
+  }, {
+    "name" : "Ventas",
+    "description" : "Ventas de productos a clientes"
+  }, {
+    "name" : "Notificaciones",
+    "description" : "Avisos enviados a los usuarios"
+  }, {
+    "name" : "Recompensas",
+    "description" : "Programa de puntos de fidelización"
+  } ],
+  "paths" : {
+    "/api/usuarios/{id}" : {
+      "get" : {
+        "tags" : [ "Usuarios" ],
+        "summary" : "Obtener un usuario por ID",
+        "description" : "Devuelve los datos del usuario, sin la contraseña.",
+        "operationId" : "obtenerUsuarioPorId",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Usuario"
+                }
+              }
+            }
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/SinPermisos"
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "Usuarios" ],
+        "summary" : "Actualizar datos de contacto de un usuario",
+        "description" : "Actualiza nombre, apellido, teléfono y dirección. El email y la contraseña no se modifican por este endpoint.",
+        "operationId" : "actualizarUsuario",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Usuario"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Usuario"
+                }
+              }
+            }
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/SinPermisos"
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "Usuarios" ],
+        "summary" : "Eliminar un usuario",
+        "description" : "Elimina el usuario indicado.",
+        "operationId" : "eliminarUsuario",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/SinPermisos"
+          }
+        }
+      }
+    },
+    "/api/productos/{id}" : {
+      "get" : {
+        "tags" : [ "Productos" ],
+        "summary" : "Obtener un producto por ID",
+        "description" : "Devuelve el detalle de un producto del catálogo.",
+        "operationId" : "obtenerProductoPorId",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Producto"
+                }
+              }
+            }
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/SinPermisos"
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "Productos" ],
+        "summary" : "Actualizar un producto",
+        "description" : "Reemplaza los datos del producto indicado.",
+        "operationId" : "actualizarProducto",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Producto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Producto"
+                }
+              }
+            }
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/SinPermisos"
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "Productos" ],
+        "summary" : "Eliminar un producto",
+        "description" : "Elimina el producto del catálogo.",
+        "operationId" : "eliminarProducto",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/SinPermisos"
+          }
+        }
+      }
+    },
+    "/api/notificaciones/{id}/leida" : {
+      "put" : {
+        "tags" : [ "Notificaciones" ],
+        "summary" : "Marcar una notificación como leída",
+        "description" : "Cambia el indicador de lectura de la notificación a verdadero.",
+        "operationId" : "marcarComoLeida",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/SinPermisos"
+          }
+        }
+      }
+    },
+    "/api/mascotas/{id}" : {
+      "get" : {
+        "tags" : [ "Mascotas" ],
+        "summary" : "Obtener una mascota por ID",
+        "description" : "Devuelve los datos de la mascota y de su propietario.",
+        "operationId" : "obtenerMascotaPorId",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "description" : "ID de la mascota",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "example" : 1
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Mascota encontrada",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Mascota"
+                },
+                "examples" : {
+                  "Mascota" : {
+                    "description" : "Mascota",
+                    "value" : {
+                      "id" : 1,
+                      "nombre" : "Firulais",
+                      "especie" : "Perro",
+                      "raza" : "Labrador",
+                      "fechaNacimiento" : "2021-05-14",
+                      "sexo" : "Macho",
+                      "propietario" : {
+                        "id" : 3,
+                        "email" : "cliente@petsalud.cl",
+                        "nombre" : "Camila",
+                        "apellido" : "Rojas",
+                        "telefono" : "+56912345678",
+                        "direccion" : "Av. Providencia 1234, Santiago",
+                        "rol" : "CLIENTE"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "No existe una mascota con ese ID"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/SinPermisos"
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "Mascotas" ],
+        "summary" : "Reemplazar los datos de una mascota",
+        "description" : "Actualización completa: reemplaza todos los datos editables de la mascota. Los campos que no se envíen quedarán en null. Para cambios puntuales usar PATCH.",
+        "operationId" : "actualizarMascota",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "description" : "ID de la mascota",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "example" : 1
+        } ],
+        "requestBody" : {
+          "description" : "Datos completos de la mascota",
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MascotaRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "Mascota actualizada",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Mascota"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Faltan campos obligatorios o el JSON es inválido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "No existe una mascota con ese ID",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                },
+                "examples" : {
+                  "NoEncontrada" : {
+                    "description" : "NoEncontrada",
+                    "value" : {
+                      "timestamp" : "2026-12-07T10:15:30",
+                      "status" : 404,
+                      "error" : "Not Found",
+                      "mensaje" : "Mascota no encontrada con id 99",
+                      "ruta" : "/api/mascotas/99"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/SinPermisos"
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "Mascotas" ],
+        "summary" : "Eliminar una mascota",
+        "description" : "Elimina la mascota y, en cascada, sus citas y expedientes médicos asociados.",
+        "operationId" : "eliminarMascota",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "description" : "ID de la mascota",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "example" : 1
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Mascota eliminada"
+          },
+          "404" : {
+            "description" : "No existe una mascota con ese ID",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                },
+                "examples" : {
+                  "NoEncontrada" : {
+                    "description" : "NoEncontrada",
+                    "value" : {
+                      "timestamp" : "2026-12-07T10:15:30",
+                      "status" : 404,
+                      "error" : "Not Found",
+                      "mensaje" : "Mascota no encontrada con id 99",
+                      "ruta" : "/api/mascotas/99"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/SinPermisos"
+          }
+        }
+      },
+      "patch" : {
+        "tags" : [ "Mascotas" ],
+        "summary" : "Actualizar parcialmente una mascota",
+        "description" : "Modifica solo los campos enviados en el cuerpo; los campos omitidos o en null conservan su valor actual.",
+        "operationId" : "actualizarParcialMascota",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "description" : "ID de la mascota",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "example" : 1
+        } ],
+        "requestBody" : {
+          "description" : "Campos a modificar",
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MascotaPatchRequest"
+              },
+              "examples" : {
+                "CambiarRaza" : {
+                  "summary" : "Solo cambia la raza",
+                  "description" : "CambiarRaza",
+                  "value" : {
+                    "raza" : "Golden Retriever"
+                  }
+                },
+                "CambiarNombreYSexo" : {
+                  "summary" : "Cambia nombre y sexo",
+                  "description" : "CambiarNombreYSexo",
+                  "value" : {
+                    "nombre" : "Luna",
+                    "sexo" : "Hembra"
+                  }
+                }
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "400" : {
+            "description" : "El JSON es inválido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "Mascota actualizada",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Mascota"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "No existe una mascota con ese ID",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                },
+                "examples" : {
+                  "NoEncontrada" : {
+                    "description" : "NoEncontrada",
+                    "value" : {
+                      "timestamp" : "2026-12-07T10:15:30",
+                      "status" : 404,
+                      "error" : "Not Found",
+                      "mensaje" : "Mascota no encontrada con id 99",
+                      "ruta" : "/api/mascotas/99"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/SinPermisos"
+          }
+        }
+      }
+    },
+    "/api/citas/{id}/estado" : {
+      "put" : {
+        "tags" : [ "Citas" ],
+        "summary" : "Actualizar el estado de una cita",
+        "description" : "Cambia el estado de una cita existente. Valores permitidos: Agendada, Confirmada, Completada, Cancelada.",
+        "operationId" : "actualizarEstadoCita",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "description" : "ID de la cita",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "example" : 1
+        }, {
+          "name" : "estado",
+          "in" : "query",
+          "description" : "Nuevo estado de la cita",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "Agendada", "Confirmada", "Completada", "Cancelada" ]
+          },
+          "example" : "Confirmada"
+        } ],
+        "responses" : {
+          "404" : {
+            "description" : "No existe una cita con ese ID",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "Estado actualizado",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Cita"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Estado no permitido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                },
+                "examples" : {
+                  "EstadoInvalido" : {
+                    "description" : "EstadoInvalido",
+                    "value" : {
+                      "timestamp" : "2026-12-07T10:15:30",
+                      "status" : 400,
+                      "error" : "Bad Request",
+                      "mensaje" : "Estado inválido: Pendiente. Valores permitidos: [Agendada, Confirmada, Completada, Cancelada]",
+                      "ruta" : "/api/citas/1/estado"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/SinPermisos"
+          }
+        }
+      }
+    },
+    "/api/ventas" : {
+      "get" : {
+        "tags" : [ "Ventas" ],
+        "summary" : "Listar todas las ventas",
+        "description" : "Obtiene todas las ventas registradas.",
+        "operationId" : "listarTodasLasVentas",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/Venta"
+                  }
+                }
+              }
+            }
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/SinPermisos"
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "Ventas" ],
+        "summary" : "Registrar una venta",
+        "description" : "Crea una venta para el usuario con la lista de IDs de productos enviada en el cuerpo y descuenta el stock.",
+        "operationId" : "realizarVenta",
+        "parameters" : [ {
+          "name" : "usuarioId",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "type" : "array",
+                "items" : {
+                  "type" : "integer",
+                  "format" : "int64"
+                }
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Venta"
+                }
+              }
+            }
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/SinPermisos"
+          }
+        }
+      }
+    },
+    "/api/usuarios/registro" : {
+      "post" : {
+        "tags" : [ "Usuarios" ],
+        "summary" : "Registrar un usuario",
+        "description" : "Endpoint público. Crea un usuario (cliente, veterinario o administrador). La contraseña se almacena cifrada con BCrypt y nunca se devuelve en la respuesta.",
+        "operationId" : "registrarUsuario",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Usuario"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Usuario"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ ]
+      }
+    },
+    "/api/recompensas/usuario/{usuarioId}" : {
+      "get" : {
+        "tags" : [ "Recompensas" ],
+        "summary" : "Listar recompensas de un usuario",
+        "description" : "Obtiene el historial de puntos del usuario indicado.",
+        "operationId" : "listarRecompensasPorUsuario",
+        "parameters" : [ {
+          "name" : "usuarioId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/Recompensa"
+                  }
+                }
+              }
+            }
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/SinPermisos"
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "Recompensas" ],
+        "summary" : "Asignar puntos de recompensa",
+        "description" : "Registra puntos de fidelización para el usuario indicado.",
+        "operationId" : "agregarRecompensa",
+        "parameters" : [ {
+          "name" : "usuarioId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Recompensa"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Recompensa"
+                }
+              }
+            }
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/SinPermisos"
+          }
+        }
+      }
+    },
+    "/api/productos" : {
+      "get" : {
+        "tags" : [ "Productos" ],
+        "summary" : "Listar productos",
+        "description" : "Obtiene todo el catálogo de productos.",
+        "operationId" : "listarProductos",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/Producto"
+                  }
+                }
+              }
+            }
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/SinPermisos"
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "Productos" ],
+        "summary" : "Agregar un producto al catálogo",
+        "description" : "Registra un nuevo producto con su precio, stock y categoría.",
+        "operationId" : "agregarProducto",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Producto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Producto"
+                }
+              }
+            }
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/SinPermisos"
+          }
+        }
+      }
+    },
+    "/api/notificaciones/usuario/{usuarioId}" : {
+      "get" : {
+        "tags" : [ "Notificaciones" ],
+        "summary" : "Listar notificaciones de un usuario",
+        "description" : "Obtiene todas las notificaciones del usuario indicado.",
+        "operationId" : "listarNotificacionesPorUsuario",
+        "parameters" : [ {
+          "name" : "usuarioId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/Notificacion"
+                  }
+                }
+              }
+            }
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/SinPermisos"
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "Notificaciones" ],
+        "summary" : "Enviar una notificación a un usuario",
+        "description" : "Crea una notificación (promoción, recordatorio o evento) para el usuario indicado.",
+        "operationId" : "enviarNotificacion",
+        "parameters" : [ {
+          "name" : "usuarioId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Notificacion"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Notificacion"
+                }
+              }
+            }
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/SinPermisos"
+          }
+        }
+      }
+    },
+    "/api/mascotas/propietario/{propietarioId}" : {
+      "get" : {
+        "tags" : [ "Mascotas" ],
+        "summary" : "Listar mascotas de un propietario",
+        "description" : "Obtiene todas las mascotas asociadas al usuario propietario indicado.",
+        "operationId" : "listarMascotasPorPropietario",
+        "parameters" : [ {
+          "name" : "propietarioId",
+          "in" : "path",
+          "description" : "ID del usuario propietario",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "example" : 3
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Mascotas del propietario (puede venir vacío)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/Mascota"
+                  }
+                }
+              }
+            }
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/SinPermisos"
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "Mascotas" ],
+        "summary" : "Registrar una mascota para un propietario",
+        "description" : "Crea una nueva mascota y la asocia al usuario propietario indicado en la ruta. Los campos nombre y especie son obligatorios.",
+        "operationId" : "registrarMascota",
+        "parameters" : [ {
+          "name" : "propietarioId",
+          "in" : "path",
+          "description" : "ID del usuario propietario",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "example" : 3
+        } ],
+        "requestBody" : {
+          "description" : "Datos de la mascota a registrar",
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MascotaRequest"
+              },
+              "examples" : {
+                "NuevaMascota" : {
+                  "description" : "NuevaMascota",
+                  "value" : {
+                    "nombre" : "Firulais",
+                    "especie" : "Perro",
+                    "raza" : "Labrador",
+                    "fechaNacimiento" : "2021-05-14",
+                    "sexo" : "Macho"
+                  }
+                }
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Mascota registrada",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Mascota"
+                },
+                "examples" : {
+                  "MascotaCreada" : {
+                    "description" : "MascotaCreada",
+                    "value" : {
+                      "id" : 1,
+                      "nombre" : "Firulais",
+                      "especie" : "Perro",
+                      "raza" : "Labrador",
+                      "fechaNacimiento" : "2021-05-14",
+                      "sexo" : "Macho",
+                      "propietario" : {
+                        "id" : 3,
+                        "email" : "cliente@petsalud.cl",
+                        "nombre" : "Camila",
+                        "apellido" : "Rojas",
+                        "telefono" : "+56912345678",
+                        "direccion" : "Av. Providencia 1234, Santiago",
+                        "rol" : "CLIENTE"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Faltan campos obligatorios o el JSON es inválido",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "El propietario no existe",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/SinPermisos"
+          }
+        }
+      }
+    },
+    "/api/expedientes" : {
+      "post" : {
+        "tags" : [ "Expedientes médicos" ],
+        "summary" : "Agregar un registro al expediente médico",
+        "description" : "Crea un registro clínico (diagnóstico y tratamiento) para una mascota, firmado por un veterinario.",
+        "operationId" : "agregarRegistro",
+        "parameters" : [ {
+          "name" : "mascotaId",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "veterinarioId",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ExpedienteMedico"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExpedienteMedico"
+                }
+              }
+            }
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/SinPermisos"
+          }
+        }
+      }
+    },
+    "/api/citas" : {
+      "get" : {
+        "tags" : [ "Citas" ],
+        "summary" : "Listar todas las citas",
+        "description" : "Obtiene el listado completo de citas registradas en la clínica, sin importar su estado.",
+        "operationId" : "listarCitas",
+        "responses" : {
+          "200" : {
+            "description" : "Listado de citas (puede venir vacío)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/Cita"
+                  }
+                }
+              }
+            }
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/SinPermisos"
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "Citas" ],
+        "summary" : "Agendar una nueva cita",
+        "description" : "Crea una cita para una mascota con un veterinario en la fecha y hora indicadas. La cita se crea siempre con estado 'Agendada'. El usuario indicado en veterinarioId debe tener rol VETERINARIO.",
+        "operationId" : "agendarCita",
+        "parameters" : [ {
+          "name" : "mascotaId",
+          "in" : "query",
+          "description" : "ID de la mascota que asistirá",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "example" : 1
+        }, {
+          "name" : "veterinarioId",
+          "in" : "query",
+          "description" : "ID del usuario veterinario que atenderá",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "example" : 2
+        }, {
+          "name" : "fechaHora",
+          "in" : "query",
+          "description" : "Fecha y hora de la cita en formato ISO 8601 (yyyy-MM-ddTHH:mm:ss)",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "example" : "2026-12-10T10:30:00"
+        }, {
+          "name" : "motivo",
+          "in" : "query",
+          "description" : "Motivo de la consulta",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          },
+          "example" : "Control anual y vacuna antirrábica"
+        } ],
+        "responses" : {
+          "201" : {
+            "description" : "Cita creada correctamente",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Cita"
+                },
+                "examples" : {
+                  "CitaCreada" : {
+                    "description" : "CitaCreada",
+                    "value" : {
+                      "id" : 1,
+                      "fechaHora" : "2026-12-10T10:30:00",
+                      "estado" : "Agendada",
+                      "motivo" : "Control anual y vacuna antirrábica",
+                      "mascota" : {
+                        "id" : 1,
+                        "nombre" : "Firulais",
+                        "especie" : "Perro",
+                        "raza" : "Labrador",
+                        "fechaNacimiento" : "2021-05-14",
+                        "sexo" : "Macho",
+                        "propietario" : {
+                          "id" : 3,
+                          "email" : "cliente@petsalud.cl",
+                          "nombre" : "Camila",
+                          "apellido" : "Rojas",
+                          "telefono" : "+56912345678",
+                          "direccion" : "Av. Providencia 1234, Santiago",
+                          "rol" : "CLIENTE"
+                        }
+                      },
+                      "veterinario" : {
+                        "id" : 2,
+                        "email" : "veterinario@petsalud.cl",
+                        "nombre" : "Matías",
+                        "apellido" : "González",
+                        "telefono" : "+56987654321",
+                        "direccion" : "Clínica PetSalud, Santiago",
+                        "rol" : "VETERINARIO"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "La mascota o el veterinario no existen",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Parámetros faltantes, fecha con formato inválido o el usuario no es veterinario",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/SinPermisos"
+          }
+        }
+      }
+    },
+    "/api/ventas/{id}" : {
+      "get" : {
+        "tags" : [ "Ventas" ],
+        "summary" : "Obtener una venta por ID",
+        "description" : "Devuelve el detalle de una venta y sus productos.",
+        "operationId" : "obtenerVentaPorId",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Venta"
+                }
+              }
+            }
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/SinPermisos"
+          }
+        }
+      }
+    },
+    "/api/ventas/usuario/{usuarioId}" : {
+      "get" : {
+        "tags" : [ "Ventas" ],
+        "summary" : "Listar ventas de un usuario",
+        "description" : "Obtiene el historial de compras del usuario indicado.",
+        "operationId" : "listarVentasPorUsuario",
+        "parameters" : [ {
+          "name" : "usuarioId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/Venta"
+                  }
+                }
+              }
+            }
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/SinPermisos"
+          }
+        }
+      }
+    },
+    "/api/usuarios" : {
+      "get" : {
+        "tags" : [ "Usuarios" ],
+        "summary" : "Listar usuarios",
+        "description" : "Obtiene todos los usuarios registrados.",
+        "operationId" : "listarUsuarios",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/Usuario"
+                  }
+                }
+              }
+            }
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/SinPermisos"
+          }
+        }
+      }
+    },
+    "/api/recompensas/{id}" : {
+      "get" : {
+        "tags" : [ "Recompensas" ],
+        "summary" : "Obtener una recompensa por ID",
+        "description" : "Devuelve el detalle de una recompensa.",
+        "operationId" : "obtenerRecompensaPorId",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Recompensa"
+                }
+              }
+            }
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/SinPermisos"
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "Recompensas" ],
+        "summary" : "Eliminar una recompensa",
+        "description" : "Elimina el registro de puntos indicado.",
+        "operationId" : "eliminarRecompensa",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/SinPermisos"
+          }
+        }
+      }
+    },
+    "/api/productos/stock-bajo" : {
+      "get" : {
+        "tags" : [ "Productos" ],
+        "summary" : "Listar productos con stock bajo",
+        "description" : "Obtiene los productos cuyo stock es menor a la cantidad indicada.",
+        "operationId" : "listarProductosConStockBajo",
+        "parameters" : [ {
+          "name" : "cantidad",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/Producto"
+                  }
+                }
+              }
+            }
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/SinPermisos"
+          }
+        }
+      }
+    },
+    "/api/productos/categoria" : {
+      "get" : {
+        "tags" : [ "Productos" ],
+        "summary" : "Listar productos por categoría",
+        "description" : "Filtra el catálogo por la categoría indicada.",
+        "operationId" : "listarProductosPorCategoria",
+        "parameters" : [ {
+          "name" : "categoria",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/Producto"
+                  }
+                }
+              }
+            }
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/SinPermisos"
+          }
+        }
+      }
+    },
+    "/api/notificaciones/{id}" : {
+      "get" : {
+        "tags" : [ "Notificaciones" ],
+        "summary" : "Obtener una notificación por ID",
+        "description" : "Devuelve el detalle de una notificación.",
+        "operationId" : "obtenerNotificacionPorId",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Notificacion"
+                }
+              }
+            }
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/SinPermisos"
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "Notificaciones" ],
+        "summary" : "Eliminar una notificación",
+        "description" : "Elimina definitivamente la notificación indicada.",
+        "operationId" : "eliminarNotificacion",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/SinPermisos"
+          }
+        }
+      }
+    },
+    "/api/notificaciones/usuario/{usuarioId}/no-leidas" : {
+      "get" : {
+        "tags" : [ "Notificaciones" ],
+        "summary" : "Listar notificaciones no leídas",
+        "description" : "Obtiene las notificaciones pendientes de lectura del usuario indicado.",
+        "operationId" : "listarNotificacionesNoLeidas",
+        "parameters" : [ {
+          "name" : "usuarioId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/Notificacion"
+                  }
+                }
+              }
+            }
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/SinPermisos"
+          }
+        }
+      }
+    },
+    "/api/mascotas" : {
+      "get" : {
+        "tags" : [ "Mascotas" ],
+        "summary" : "Listar todas las mascotas",
+        "description" : "Obtiene el listado de todas las mascotas registradas en la clínica junto a su propietario.",
+        "operationId" : "listarMascotas",
+        "responses" : {
+          "200" : {
+            "description" : "Listado de mascotas (puede venir vacío)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/Mascota"
+                  }
+                }
+              }
+            }
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/SinPermisos"
+          }
+        }
+      }
+    },
+    "/api/expedientes/{id}" : {
+      "get" : {
+        "tags" : [ "Expedientes médicos" ],
+        "summary" : "Obtener un registro clínico por ID",
+        "description" : "Devuelve el detalle de un registro del expediente médico.",
+        "operationId" : "obtenerRegistroPorId",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExpedienteMedico"
+                }
+              }
+            }
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/SinPermisos"
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "Expedientes médicos" ],
+        "summary" : "Eliminar un registro clínico",
+        "description" : "Elimina definitivamente el registro indicado.",
+        "operationId" : "eliminarRegistro",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/SinPermisos"
+          }
+        }
+      }
+    },
+    "/api/expedientes/mascota/{mascotaId}" : {
+      "get" : {
+        "tags" : [ "Expedientes médicos" ],
+        "summary" : "Listar el expediente médico de una mascota",
+        "description" : "Obtiene todos los registros clínicos de la mascota indicada.",
+        "operationId" : "listarRegistrosPorMascota",
+        "parameters" : [ {
+          "name" : "mascotaId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ExpedienteMedico"
+                  }
+                }
+              }
+            }
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/SinPermisos"
+          }
+        }
+      }
+    },
+    "/api/citas/{id}" : {
+      "get" : {
+        "tags" : [ "Citas" ],
+        "summary" : "Obtener una cita por ID",
+        "description" : "Devuelve el detalle de una cita, incluyendo la mascota y el veterinario asignado.",
+        "operationId" : "obtenerCitaPorId",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "description" : "ID de la cita",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "example" : 1
+        } ],
+        "responses" : {
+          "404" : {
+            "description" : "No existe una cita con ese ID"
+          },
+          "200" : {
+            "description" : "Cita encontrada",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Cita"
+                },
+                "examples" : {
+                  "Cita" : {
+                    "description" : "Cita",
+                    "value" : {
+                      "id" : 1,
+                      "fechaHora" : "2026-12-10T10:30:00",
+                      "estado" : "Agendada",
+                      "motivo" : "Control anual y vacuna antirrábica",
+                      "mascota" : {
+                        "id" : 1,
+                        "nombre" : "Firulais",
+                        "especie" : "Perro",
+                        "raza" : "Labrador",
+                        "fechaNacimiento" : "2021-05-14",
+                        "sexo" : "Macho",
+                        "propietario" : {
+                          "id" : 3,
+                          "email" : "cliente@petsalud.cl",
+                          "nombre" : "Camila",
+                          "apellido" : "Rojas",
+                          "telefono" : "+56912345678",
+                          "direccion" : "Av. Providencia 1234, Santiago",
+                          "rol" : "CLIENTE"
+                        }
+                      },
+                      "veterinario" : {
+                        "id" : 2,
+                        "email" : "veterinario@petsalud.cl",
+                        "nombre" : "Matías",
+                        "apellido" : "González",
+                        "telefono" : "+56987654321",
+                        "direccion" : "Clínica PetSalud, Santiago",
+                        "rol" : "VETERINARIO"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/SinPermisos"
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "Citas" ],
+        "summary" : "Cancelar (eliminar) una cita",
+        "description" : "Elimina definitivamente la cita indicada.",
+        "operationId" : "cancelarCita",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "description" : "ID de la cita",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "example" : 1
+        } ],
+        "responses" : {
+          "404" : {
+            "description" : "No existe una cita con ese ID",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "204" : {
+            "description" : "Cita eliminada"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/SinPermisos"
+          }
+        }
+      }
+    },
+    "/api/citas/veterinario/{veterinarioId}" : {
+      "get" : {
+        "tags" : [ "Citas" ],
+        "summary" : "Listar citas de un veterinario",
+        "description" : "Obtiene la agenda de citas asignadas al veterinario indicado.",
+        "operationId" : "listarCitasPorVeterinario",
+        "parameters" : [ {
+          "name" : "veterinarioId",
+          "in" : "path",
+          "description" : "ID del veterinario",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "example" : 2
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Listado de citas del veterinario (puede venir vacío)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/Cita"
+                  }
+                }
+              }
+            }
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/SinPermisos"
+          }
+        }
+      }
+    },
+    "/api/citas/mascota/{mascotaId}" : {
+      "get" : {
+        "tags" : [ "Citas" ],
+        "summary" : "Listar citas de una mascota",
+        "description" : "Obtiene todas las citas asociadas a la mascota indicada.",
+        "operationId" : "listarCitasPorMascota",
+        "parameters" : [ {
+          "name" : "mascotaId",
+          "in" : "path",
+          "description" : "ID de la mascota",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "example" : 1
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Listado de citas de la mascota (puede venir vacío)",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/Cita"
+                  }
+                }
+              }
+            }
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/SinPermisos"
+          }
+        }
+      }
+    },
+    "/api/citas/entre-fechas" : {
+      "get" : {
+        "tags" : [ "Citas" ],
+        "summary" : "Listar citas entre dos fechas",
+        "description" : "Obtiene las citas cuya fecha y hora se encuentran dentro del rango indicado (ambos extremos incluidos).",
+        "operationId" : "listarCitasEntreFechas",
+        "parameters" : [ {
+          "name" : "inicio",
+          "in" : "query",
+          "description" : "Inicio del rango (ISO 8601)",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "example" : "2026-12-01T00:00:00"
+        }, {
+          "name" : "fin",
+          "in" : "query",
+          "description" : "Fin del rango (ISO 8601)",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "example" : "2026-12-31T23:59:59"
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "Citas dentro del rango",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/Cita"
+                  }
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Fechas con formato inválido o inicio posterior al fin",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "$ref" : "#/components/responses/NoAutenticado"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/SinPermisos"
+          }
+        }
+      }
+    }
+  },
+  "components" : {
+    "schemas" : {
+      "Usuario" : {
+        "required" : [ "email", "password", "rol" ],
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "description" : "Identificador del usuario",
+            "format" : "int64",
+            "readOnly" : true,
+            "example" : 1
+          },
+          "email" : {
+            "type" : "string",
+            "description" : "Email, usado como nombre de usuario para autenticarse",
+            "example" : "cliente@petsalud.cl"
+          },
+          "password" : {
+            "type" : "string",
+            "description" : "Contraseña. Solo se envía al registrar; nunca se devuelve en las respuestas",
+            "writeOnly" : true,
+            "example" : "cliente123"
+          },
+          "nombre" : {
+            "type" : "string",
+            "description" : "Nombre",
+            "example" : "Camila"
+          },
+          "apellido" : {
+            "type" : "string",
+            "description" : "Apellido",
+            "example" : "Rojas"
+          },
+          "telefono" : {
+            "type" : "string",
+            "description" : "Teléfono de contacto",
+            "example" : "+56912345678"
+          },
+          "direccion" : {
+            "type" : "string",
+            "description" : "Dirección",
+            "example" : "Av. Providencia 1234, Santiago"
+          },
+          "rol" : {
+            "type" : "string",
+            "description" : "Rol del usuario",
+            "example" : "CLIENTE",
+            "enum" : [ "CLIENTE", "VETERINARIO", "ADMIN" ]
+          }
+        },
+        "description" : "Usuario del sistema: cliente, veterinario o administrador"
+      },
+      "Producto" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "nombre" : {
+            "type" : "string"
+          },
+          "descripcion" : {
+            "type" : "string"
+          },
+          "precio" : {
+            "type" : "number"
+          },
+          "stock" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "categoria" : {
+            "type" : "string"
+          }
+        }
+      },
+      "MascotaRequest" : {
+        "required" : [ "especie", "nombre" ],
+        "type" : "object",
+        "properties" : {
+          "nombre" : {
+            "type" : "string",
+            "description" : "Nombre de la mascota",
+            "example" : "Firulais"
+          },
+          "especie" : {
+            "type" : "string",
+            "description" : "Especie",
+            "example" : "Perro"
+          },
+          "raza" : {
+            "type" : "string",
+            "description" : "Raza",
+            "example" : "Labrador"
+          },
+          "fechaNacimiento" : {
+            "type" : "string",
+            "description" : "Fecha de nacimiento (yyyy-MM-dd)",
+            "format" : "date",
+            "example" : "2021-05-14"
+          },
+          "sexo" : {
+            "type" : "string",
+            "description" : "Sexo de la mascota",
+            "example" : "Macho",
+            "enum" : [ "Macho", "Hembra" ]
+          }
+        },
+        "description" : "Datos completos para registrar o reemplazar una mascota"
+      },
+      "Mascota" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "description" : "Identificador de la mascota",
+            "format" : "int64",
+            "readOnly" : true,
+            "example" : 1
+          },
+          "nombre" : {
+            "type" : "string",
+            "description" : "Nombre de la mascota",
+            "example" : "Firulais"
+          },
+          "especie" : {
+            "type" : "string",
+            "description" : "Especie",
+            "example" : "Perro"
+          },
+          "raza" : {
+            "type" : "string",
+            "description" : "Raza",
+            "example" : "Labrador"
+          },
+          "fechaNacimiento" : {
+            "type" : "string",
+            "description" : "Fecha de nacimiento",
+            "format" : "date",
+            "example" : "2021-05-14"
+          },
+          "sexo" : {
+            "type" : "string",
+            "description" : "Sexo de la mascota",
+            "example" : "Macho",
+            "enum" : [ "Macho", "Hembra" ]
+          },
+          "propietario" : {
+            "$ref" : "#/components/schemas/Usuario"
+          }
+        },
+        "description" : "Mascota registrada en la clínica"
+      },
+      "ErrorResponse" : {
+        "type" : "object",
+        "properties" : {
+          "timestamp" : {
+            "type" : "string",
+            "description" : "Fecha y hora del error",
+            "format" : "date-time"
+          },
+          "status" : {
+            "type" : "integer",
+            "description" : "Código HTTP",
+            "format" : "int32",
+            "example" : 404
+          },
+          "error" : {
+            "type" : "string",
+            "description" : "Descripción corta del código HTTP",
+            "example" : "Not Found"
+          },
+          "mensaje" : {
+            "type" : "string",
+            "description" : "Detalle del problema",
+            "example" : "Mascota no encontrada con id 99"
+          },
+          "ruta" : {
+            "type" : "string",
+            "description" : "Ruta solicitada",
+            "example" : "/api/mascotas/99"
+          }
+        },
+        "description" : "Estructura estándar de error devuelta por la API"
+      },
+      "Cita" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "description" : "Identificador de la cita",
+            "format" : "int64",
+            "readOnly" : true,
+            "example" : 1
+          },
+          "fechaHora" : {
+            "type" : "string",
+            "description" : "Fecha y hora de la cita (ISO 8601)",
+            "format" : "date-time"
+          },
+          "estado" : {
+            "type" : "string",
+            "description" : "Estado actual de la cita",
+            "example" : "Agendada",
+            "enum" : [ "Agendada", "Confirmada", "Completada", "Cancelada" ]
+          },
+          "motivo" : {
+            "type" : "string",
+            "description" : "Motivo de la consulta",
+            "example" : "Control anual y vacuna antirrábica"
+          },
+          "mascota" : {
+            "$ref" : "#/components/schemas/Mascota"
+          },
+          "veterinario" : {
+            "$ref" : "#/components/schemas/Usuario"
+          }
+        },
+        "description" : "Cita veterinaria agendada para una mascota con un veterinario"
+      },
+      "Venta" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "fecha" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "total" : {
+            "type" : "number"
+          },
+          "usuario" : {
+            "$ref" : "#/components/schemas/Usuario"
+          },
+          "productos" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Producto"
+            }
+          }
+        }
+      },
+      "Recompensa" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "puntos" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "descripcion" : {
+            "type" : "string"
+          },
+          "fecha" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "usuario" : {
+            "$ref" : "#/components/schemas/Usuario"
+          }
+        }
+      },
+      "Notificacion" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "mensaje" : {
+            "type" : "string"
+          },
+          "tipo" : {
+            "type" : "string"
+          },
+          "fecha" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "leida" : {
+            "type" : "boolean"
+          },
+          "usuario" : {
+            "$ref" : "#/components/schemas/Usuario"
+          }
+        }
+      },
+      "ExpedienteMedico" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "fecha" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "descripcion" : {
+            "type" : "string"
+          },
+          "diagnostico" : {
+            "type" : "string"
+          },
+          "tratamiento" : {
+            "type" : "string"
+          },
+          "mascota" : {
+            "$ref" : "#/components/schemas/Mascota"
+          },
+          "veterinario" : {
+            "$ref" : "#/components/schemas/Usuario"
+          }
+        }
+      },
+      "MascotaPatchRequest" : {
+        "type" : "object",
+        "properties" : {
+          "nombre" : {
+            "type" : "string",
+            "description" : "Nuevo nombre",
+            "example" : "Firulais Jr."
+          },
+          "especie" : {
+            "type" : "string",
+            "description" : "Nueva especie",
+            "example" : "Perro"
+          },
+          "raza" : {
+            "type" : "string",
+            "description" : "Nueva raza",
+            "example" : "Golden Retriever"
+          },
+          "fechaNacimiento" : {
+            "type" : "string",
+            "description" : "Nueva fecha de nacimiento (yyyy-MM-dd)",
+            "format" : "date",
+            "example" : "2021-05-14"
+          },
+          "sexo" : {
+            "type" : "string",
+            "description" : "Nuevo sexo",
+            "example" : "Macho",
+            "enum" : [ "Macho", "Hembra" ]
+          }
+        },
+        "description" : "Campos opcionales para actualizar parcialmente una mascota. Solo se modifican los campos enviados."
+      }
+    },
+    "responses" : {
+      "NoAutenticado" : {
+        "description" : "No autenticado: faltan las credenciales o son incorrectas",
+        "content" : { }
+      },
+      "SinPermisos" : {
+        "description" : "Acceso denegado: el rol del usuario no permite esta operación",
+        "content" : { }
+      }
+    },
+    "securitySchemes" : {
+      "basicAuth" : {
+        "type" : "http",
+        "description" : "Usuario: email registrado. Contraseña: la definida al registrarse.",
+        "scheme" : "basic"
+      }
+    }
+  }
+}
